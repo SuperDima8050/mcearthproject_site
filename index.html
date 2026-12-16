@@ -5471,8 +5471,6 @@
 
 <div id="page-load-bar" style="position:fixed;top:0;left:0;width:0%;height:3px;background:linear-gradient(90deg,#4a8c00,#6abf00,#8bc34a,#6abf00);z-index:99999;box-shadow:0 0 8px #6abf00,0 0 2px #fff;transition:width 0.3s ease;border-radius:0 2px 2px 0;"></div>
 <script>
-window._e = function(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
-window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?:\/\/|blob:|data:image\/)/i.test(v) ? window._e(v) : ''; };
 (function(){
     const bar = document.getElementById('page-load-bar');
     let w = 0;
@@ -6337,7 +6335,7 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                     const isVerified = _newsVerifiedMap[authorLower] || news.author_verified;
                     const verifiedBadge = isVerified ? '<span class="verified-badge" title="' + (currentLang==='ru'?'Верифицированный автор':'Verified author') + '"><i class="fas fa-check"></i></span>' : '';
                     const avatarHtml = avatar
-                        ? `<img class="bp-card-avatar" src="${_u(avatar)}" alt="" loading="lazy" style="width:22px;height:22px;">`
+                        ? `<img class="bp-card-avatar" src="${avatar}" alt="" loading="lazy" style="width:22px;height:22px;">`
                         : `<span class="bp-card-avatar-placeholder" style="width:22px;height:22px;min-width:22px;"><i class="fas fa-user" style="font-size:10px;color:#fff;"></i></span>`;
                     authorHTML = `<div class="news-author" style="cursor:pointer;" onclick="openPlayerProfile('${escapeHtml(news.author)}','news')">${_wrapAvatar(avatarHtml, news.author)}<span class="player-author-link">${escapeHtml(news.author)}${verifiedBadge}</span></div>`;
                 }
@@ -6371,7 +6369,7 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                             const slidesHtml = imgs.slice(0, visible).map((url, i) => {
                                 const isLast = hasMore && i === visible - 1;
                                 return `<div class="news-carousel-slide" data-nc-open="${uid}" data-nc-idx="${i}">
-                                    <img src="${_u(url)}" loading="lazy" alt="">
+                                    <img src="${url}" loading="lazy" alt="">
                                     ${isLast ? `<div class="carousel-more-overlay">+${imgs.length - visible + 1}</div>` : ''}
                                 </div>`;
                             }).join('');
@@ -6460,7 +6458,7 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                             <button class="gallery-lightbox-close" id="nc-lb-close">✕</button>
                             <button class="gallery-lightbox-nav prev${idx===0?' hidden':''}" id="nc-lb-prev">&#8249;</button>
                             <div class="gallery-lightbox-img-wrap">
-                                <img src="${_u(imgs[idx])}" alt="" id="nc-lb-img">
+                                <img src="${imgs[idx]}" alt="" id="nc-lb-img">
                             </div>
                             <button class="gallery-lightbox-nav next${idx===total-1?' hidden':''}" id="nc-lb-next">&#8250;</button>
                             ${total > 1 ? `<div class="gallery-lightbox-counter">${idx+1} / ${total}</div>` : ''}`;
@@ -6840,7 +6838,7 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                     <h3 style="font-family:Minecraft,sans-serif;color:${isDark?'#e0e0e0':'#4a5d23'};margin-bottom:16px;display:flex;align-items:center;cursor:move;"><img src="${iconUrl('journal_icon.png')}" alt="" style="width:20px;height:20px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:6px;"> ${ru ? 'Добавить новость' : 'Add News'}<span style="margin-left:auto;font-size:0.7rem;opacity:0.5;font-family:Minecraft,sans-serif;">⠿ ${ru ? 'тащи' : 'drag'}</span></h3>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px;background:rgba(107,142,35,0.1);border-radius:3px;border:2px solid ${isDark?'#555':'#8b7355'};">
                         ${currentAccount.avatar_url
-                            ? `<img class="bp-card-avatar" src="${_u(currentAccount.avatar_url)}" alt="" style="width:26px;height:26px;">`
+                            ? `<img class="bp-card-avatar" src="${currentAccount.avatar_url}" alt="" style="width:26px;height:26px;">`
                             : `<span class="bp-card-avatar-placeholder" style="width:26px;height:26px;"><i class="fas fa-user" style="font-size:12px;"></i></span>`}
                         <span style="font-family:Minecraft,sans-serif;font-size:0.85rem;font-weight:700;color:${isDark?'#e0e0e0':'#3e2723'};">${currentAccount.nick}${currentAccount.verified ? ' <span class=\"verified-badge\" title=\"Верифицирован\"><i class=\"fas fa-check\"></i></span>' : ''}</span>
                     </div>
@@ -6948,7 +6946,7 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                 const url = URL.createObjectURL(file);
                 const div = document.createElement('div');
                 div.className = 'nc-upload-thumb';
-                div.innerHTML = `<img src="${_u(url)}"><button class="nc-rm" data-idx="${idx}">✕</button>`;
+                div.innerHTML = `<img src="${url}"><button class="nc-rm" data-idx="${idx}">✕</button>`;
                 div.querySelector('.nc-rm').addEventListener('click', () => {
                     window._ncCarouselFiles.splice(idx, 1);
                     renderCarouselPreviews(container);
@@ -7639,12 +7637,12 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                 return `<div style="background:${isDark?'#1a1a1a':'#f5eed9'};border:2px solid ${isDark?'#444':'#c8b08a'};border-radius:3px;padding:14px;margin-bottom:12px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-family:Minecraft,sans-serif;font-size:0.95rem;font-weight:700;color:${isDark?'#e0e0e0':'#3e2723'};">${_e(r.nick)}</span>
+                            <span style="font-family:Minecraft,sans-serif;font-size:0.95rem;font-weight:700;color:${isDark?'#e0e0e0':'#3e2723'};">${r.nick}</span>
                             <span style="font-family:Minecraft,sans-serif;font-size:0.7rem;font-weight:700;color:${statusColor};background:${statusColor}22;padding:2px 7px;border-radius:2px;border:1px solid ${statusColor};">${statusLabel}</span>
                         </div>
                         <span style="font-family:Minecraft,sans-serif;font-size:0.7rem;opacity:0.6;">${date}</span>
                     </div>
-                    <p style="font-family:Minecraft,sans-serif;font-size:0.8rem;margin-bottom:6px;line-height:1.5;">${_e(r.reason)}</p>
+                    <p style="font-family:Minecraft,sans-serif;font-size:0.8rem;margin-bottom:6px;line-height:1.5;">${r.reason}</p>
                     ${r.links ? `<p style="font-family:Minecraft,sans-serif;font-size:0.75rem;opacity:0.7;margin-bottom:10px;">${ru ? 'Ссылки' : 'Links'}: ${r.links}</p>` : ''}
                     ${isPending ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
                         <button class="copy-btn" style="font-size:0.78rem;padding:5px 12px;background:linear-gradient(180deg,#1877f2,#1256b8);border-color:#1256b8;box-shadow:0 3px 0 #0a3d8a;" onclick="handleVerification('${r.id}','${r.nick}','approved')">
@@ -7783,7 +7781,7 @@ window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?
                 const statusColors = { pending: '#e8a020', approved: '#2e7d32', rejected: '#c62828' };
                 const statusLabels = { pending: ru ? 'Ожидает' : 'Pending', approved: ru ? 'Одобрена' : 'Approved', rejected: ru ? 'Отклонена' : 'Rejected' };
                 const date = new Date(rep.created_at).toLocaleDateString(ru ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const imgPreview = rep.image_url ? `<div style="margin:8px 0;"><img src="${_u(rep.image_url)}" style="max-width:100%;max-height:120px;border-radius:3px;border:1px solid ${isDarkMode?'#444':'#c8b08a'};object-fit:cover;"></div>` : '';
+                const imgPreview = rep.image_url ? `<div style="margin:8px 0;"><img src="${rep.image_url}" style="max-width:100%;max-height:120px;border-radius:3px;border:1px solid ${isDarkMode?'#444':'#c8b08a'};object-fit:cover;"></div>` : '';
                 const actionBtns = rep.status === 'pending' ? `
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                         <button class="copy-btn" style="font-size:0.78rem;padding:5px 12px;background:linear-gradient(180deg,#2e7d32,#1b5e20);border-color:#1b5e20;box-shadow:0 3px 0 #0a3d0a;" onclick="resolveReport('${rep.id}','${rep.post_type}','${rep.post_id}','${encodeURIComponent(rep.image_url||'')}','${encodeURIComponent(rep.post_author||'')}','approve',false)">
@@ -8054,41 +8052,23 @@ document.addEventListener('DOMContentLoaded', markNoTranslate);
             window.dispatchEvent(new Event('languageChanged'));
         }
 
-        const THEME_ORDER = ['dark', 'light', 'snow'];
-        const THEME_NEXT_ICON = { dark: '🌙', light: '☀️', snow: '❄️' };
-        const THEME_TITLE = {
-            dark:  { ru: 'Тёмная тема',  en: 'Dark theme' },
-            light: { ru: 'Светлая тема', en: 'Light theme' },
-            snow:  { ru: 'Снежная тема', en: 'Snow theme' }
-        };
-
-        function applyThemeMode(mode, save) {
-            if (THEME_ORDER.indexOf(mode) === -1) mode = 'snow';
-            const body = document.body;
-            body.classList.toggle('dark-theme', mode !== 'light');
-            body.classList.toggle('snow-theme', mode === 'snow');
-            const themeBtn = document.querySelector('.theme-btn');
-            const themeIcon = themeBtn && themeBtn.querySelector('.theme-icon');
-            if (themeIcon) themeIcon.textContent = THEME_NEXT_ICON[mode];
-            if (themeBtn) {
-                const ru = (typeof currentLang === 'undefined' ? 'ru' : currentLang) === 'ru';
-                themeBtn.title = THEME_TITLE[mode][ru ? 'ru' : 'en'];
-            }
-            window._themeMode = mode;
-            if (save) {
-                try {
-                    localStorage.setItem('theme_mode', mode);
-                    localStorage.setItem('theme', mode === 'light' ? 'light' : 'dark');
-                } catch (e) {}
-            }
-            if (window.MceSnow) { mode === 'snow' ? window.MceSnow.start() : window.MceSnow.stop(); }
-        }
-
         function toggleTheme() {
-            const cur = window._themeMode || 'snow';
-            const next = THEME_ORDER[(THEME_ORDER.indexOf(cur) + 1) % THEME_ORDER.length];
-            applyThemeMode(next, true);
-            rerenderAuthCaptcha(next === 'light' ? 'light' : 'dark');
+            const body = document.body;
+            const themeBtn = document.querySelector('.theme-btn');
+            const themeIcon = themeBtn.querySelector('.theme-icon');
+            
+            body.classList.toggle('dark-theme');
+            const isDark = body.classList.contains('dark-theme');
+            
+            if (isDark) {
+                themeIcon.textContent = '☀️';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.textContent = '🌙';
+                localStorage.setItem('theme', 'light');
+            }
+
+            rerenderAuthCaptcha(isDark ? 'dark' : 'light');
         }
 
         function rerenderAuthCaptcha(theme) {
@@ -8112,8 +8092,38 @@ document.addEventListener('DOMContentLoaded', markNoTranslate);
             
             switchLanguage(initLang);
 
-            let savedMode; try { savedMode = localStorage.getItem('theme_mode'); } catch(e) { savedMode = null; }
-            applyThemeMode(savedMode || 'snow', !savedMode);
+            const savedTheme = localStorage.getItem('theme');
+            const themeIcon = document.querySelector('.theme-icon');
+            
+            if (savedTheme) {
+                if (savedTheme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                    themeIcon.textContent = '☀️';
+                } else {
+                    themeIcon.textContent = '🌙';
+                }
+            } else {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (prefersDark) {
+                    document.body.classList.add('dark-theme');
+                    themeIcon.textContent = '☀️';
+                } else {
+                    themeIcon.textContent = '🌙';
+                }
+            }
+            
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+                const manualTheme = localStorage.getItem('theme');
+                if (!manualTheme) {
+                    if (e.matches) {
+                        document.body.classList.add('dark-theme');
+                        themeIcon.textContent = '☀️';
+                    } else {
+                        document.body.classList.remove('dark-theme');
+                        themeIcon.textContent = '🌙';
+                    }
+                }
+            });
 
             for (let i = 1; i <= 3; i++) {
                 const input = document.getElementById(`gallery-image-input-${i}`);
@@ -10189,14 +10199,14 @@ document.addEventListener('DOMContentLoaded', markNoTranslate);
                 const authorLower = (bp.author || '').toLowerCase();
                 const authorAvatar = _bpAvatarMap[authorLower];
                 const _rawAvatarHtmlBp = authorAvatar
-                    ? `<img class="bp-card-avatar" src="${_u(authorAvatar)}" alt="" loading="lazy">`
+                    ? `<img class="bp-card-avatar" src="${authorAvatar}" alt="" loading="lazy">`
                     : `<span class="bp-card-avatar-placeholder"><i class="fas fa-user" style="color:#fff;"></i></span>`;
                 const avatarHtml = _wrapAvatar(_rawAvatarHtmlBp, bp.author);
 
                 card.innerHTML = `
                     ${isBpNew ? '<img src="https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/icon/new_icon.png" class="news-new-badge" style="position:absolute;top:8px;right:8px;z-index:10;width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));" title=\"Новое\" alt=\"new\">' : ''}
                     ${bp.image_url
-                        ? `<img class="bp-card-img" src="${_u(bp.image_url)}" data-lb-src="${_u(bp.image_url)}" alt="${escapeHtml(bp.name)}" loading="lazy">`
+                        ? `<img class="bp-card-img" src="${bp.image_url}" data-lb-src="${bp.image_url}" alt="${escapeHtml(bp.name)}" loading="lazy">`
                         : `<div class="bp-card-img-placeholder">🏗️</div>`
                     }
                     <div class="bp-card-body">
@@ -11702,7 +11712,7 @@ if (nameEl) { nameEl.textContent = ''; nameEl.style.color = ''; }
 
                 // Same avatar html as buildplates
                 const _rawAvGl = authorAvatar
-                    ? `<img class="bp-card-avatar" src="${_u(authorAvatar)}" alt="" loading="lazy">`
+                    ? `<img class="bp-card-avatar" src="${authorAvatar}" alt="" loading="lazy">`
                     : `<span class="bp-card-avatar-placeholder"><i class="fas fa-user" style="color:#fff;"></i></span>`;
                 const avatarHtml = _wrapAvatar(_rawAvGl, photo.author);
 
@@ -11718,7 +11728,7 @@ if (nameEl) { nameEl.textContent = ''; nameEl.style.color = ''; }
                 card.innerHTML = `
                     ${isGlNew ? '<img src="https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/icon/new_icon.png" class="news-new-badge" style="position:absolute;top:8px;right:8px;z-index:10;width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));" title=\"Новое\" alt=\"new\">' : ''}
                     ${photo.image_url
-                        ? `<img class="bp-card-img gallery-tab-img" src="${_u(photo.image_url)}" data-lb-src="${_u(photo.image_url)}" alt="${escapeHtml(photo.title||'')}" loading="lazy">`
+                        ? `<img class="bp-card-img gallery-tab-img" src="${photo.image_url}" data-lb-src="${photo.image_url}" alt="${escapeHtml(photo.title||'')}" loading="lazy">`
                         : `<div class="bp-card-img-placeholder">🖼️</div>`}
                     <div class="bp-card-body">
                         <div class="bp-card-name">${escapeHtml(photo.title || (ru ? 'Без названия' : 'Untitled'))}</div>
@@ -12161,7 +12171,7 @@ if (nameEl) { nameEl.textContent = ''; nameEl.style.color = ''; }
 
                 if (imgUrl) {
                     const isGif = imgUrl.toLowerCase().endsWith('.gif');
-                    div.innerHTML = `<img src="${_u(imgUrl)}" alt="${name}" loading="${isGif?'eager':'lazy'}" style="pointer-events:none;${isGif?'image-rendering:auto;':''}" ${isGif?'data-gif="1"':''}>
+                    div.innerHTML = `<img src="${imgUrl}" alt="${name}" loading="${isGif?'eager':'lazy'}" style="pointer-events:none;${isGif?'image-rendering:auto;':''}" ${isGif?'data-gif="1"':''}>
                         <button class="pp-thumb-dots" title="...">&#8943;</button>
                         <div class="pp-thumb-overlay" style="pointer-events:none;"><div class="pp-thumb-name">${name}</div></div>`;
                     div.addEventListener('click', (e) => {
@@ -14932,185 +14942,6 @@ function spawnCluck() {
                 cont.scrollTo({ top: 0, behavior: 'smooth' });
             });
         })();
-</script>
-<style>
-body.snow-theme::before { background: rgba(6, 14, 34, 0.62); }
-body.snow-theme .container { background: #262b36; }
-#mce-snow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9000; display: none; }
-body.snow-theme #mce-snow-canvas { display: block; }
-</style>
-<script>
-(function () {
-    const canvas = document.createElement('canvas');
-    canvas.id = 'mce-snow-canvas';
-    document.body.appendChild(canvas);
-    const ctx = canvas.getContext('2d');
-    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function makeSprite(px, blobs, softness) {
-        const c = document.createElement('canvas');
-        c.width = c.height = px;
-        const g = c.getContext('2d');
-        const mid = px / 2;
-        for (let i = 0; i < blobs; i++) {
-            const a = Math.random() * Math.PI * 2;
-            const d = i === 0 ? 0 : Math.random() * px * 0.14;
-            const r = px * (i === 0 ? 0.34 : 0.17 + Math.random() * 0.1);
-            const x = mid + Math.cos(a) * d, y = mid + Math.sin(a) * d;
-            const gr = g.createRadialGradient(x, y, 0, x, y, r);
-            gr.addColorStop(0, 'rgba(255,255,255,0.95)');
-            gr.addColorStop(softness, 'rgba(240,248,255,0.55)');
-            gr.addColorStop(1, 'rgba(235,245,255,0)');
-            g.fillStyle = gr;
-            g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-        }
-        return c;
-    }
-    const sprites = [];
-    for (let i = 0; i < 6; i++) sprites.push(makeSprite(64, 5 + (i % 3), 0.35));
-    function makeCrystal(px) {
-        const c = document.createElement('canvas');
-        c.width = c.height = px;
-        const g = c.getContext('2d');
-        const m = px / 2;
-        const glow = g.createRadialGradient(m, m, 0, m, m, m * 0.7);
-        glow.addColorStop(0, 'rgba(255,255,255,0.55)');
-        glow.addColorStop(1, 'rgba(235,245,255,0)');
-        g.fillStyle = glow; g.beginPath(); g.arc(m, m, m * 0.7, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,0.9)';
-        g.lineCap = 'round';
-        g.lineWidth = px * 0.035;
-        const len = m * 0.78;
-        for (let i = 0; i < 6; i++) {
-            g.save(); g.translate(m, m); g.rotate(i * Math.PI / 3);
-            g.beginPath(); g.moveTo(0, 0); g.lineTo(len, 0); g.stroke();
-            g.lineWidth = px * 0.022;
-            g.beginPath(); g.moveTo(len * 0.55, 0); g.lineTo(len * 0.78, len * 0.2); g.moveTo(len * 0.55, 0); g.lineTo(len * 0.78, -len * 0.2); g.stroke();
-            g.lineWidth = px * 0.035;
-            g.restore();
-        }
-        return c;
-    }
-    const crystals = [makeCrystal(96), makeCrystal(96)];
-    const blurred = [];
-    for (let i = 0; i < 3; i++) blurred.push(makeSprite(64, 4, 0.1));
-
-    let W = 0, H = 0, dpr = 1, flakes = [], running = false, last = 0, raf = 0;
-    const pointer = { x: -999, y: -999, vx: 0, vy: 0, active: false, t: 0 };
-
-    function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        const target = Math.max(55, Math.min(170, Math.round(W / 9)));
-        while (flakes.length < target) flakes.push(spawn(true));
-        flakes.length = target;
-    }
-
-    function spawn(anywhere) {
-        const z = Math.pow(Math.random(), 2.1);
-        const near = z > 0.8;
-        return {
-            x: Math.random() * W,
-            y: anywhere ? Math.random() * H : -40 - Math.random() * 60,
-            z: z,
-            size: 12 + z * 44,
-            vy: 18 + z * 48 + Math.random() * 10,
-            phase: Math.random() * Math.PI * 2,
-            sway: 10 + Math.random() * 22,
-            freq: 0.4 + Math.random() * 0.6,
-            ex: 0, ey: 0,
-            alpha: 0.45 + z * 0.5,
-            crystal: !near && z > 0.35 && Math.random() < 0.22,
-            rot: Math.random() * Math.PI * 2,
-            spin: (Math.random() - 0.5) * 1.2,
-            sprite: near ? blurred[(Math.random() * blurred.length) | 0] : sprites[(Math.random() * sprites.length) | 0]
-        };
-    }
-
-    function frame(now) {
-        if (!running) return;
-        raf = requestAnimationFrame(frame);
-        const dt = Math.min((now - last) / 1000, 0.05);
-        last = now;
-        const t = now / 1000;
-        const wind = Math.sin(t * 0.15) * 14 + Math.sin(t * 0.43) * 6;
-        const decayV = Math.exp(-dt * 2.2);
-        if (pointer.active && now - pointer.t > 80) { pointer.vx *= 0.8; pointer.vy *= 0.8; }
-        ctx.clearRect(0, 0, W, H);
-        const R = 95, R2 = R * R;
-
-        for (let i = 0; i < flakes.length; i++) {
-            const f = flakes[i];
-            if (pointer.active) {
-                const dx = f.x - pointer.x, dy = f.y - pointer.y;
-                const d2 = dx * dx + dy * dy;
-                if (d2 < R2) {
-                    const d = Math.sqrt(d2) || 1;
-                    const k = 1 - d / R;
-                    const push = k * k * 520 * dt;
-                    f.ex += (dx / d) * push + pointer.vx * k * 0.05;
-                    f.ey += (dy / d) * push + pointer.vy * k * 0.05;
-                }
-            }
-            f.ex *= decayV; f.ey *= decayV;
-            f.phase += dt * f.freq;
-            f.x += (Math.sin(f.phase) * f.sway + Math.sin(f.phase * 2.3 + f.z * 9) * 4 + wind * (0.4 + f.z) + f.ex) * dt;
-            f.y += (f.vy + f.ey) * dt;
-            if (f.y > H + 40 || f.x < -60 || f.x > W + 60) {
-                const n = spawn(false);
-                f.x = f.x < -60 ? W + 20 : f.x > W + 60 ? -20 : n.x;
-                f.y = f.y > H + 40 ? n.y : Math.random() * H * 0.5;
-                f.ex = f.ey = 0;
-                continue;
-            }
-            ctx.globalAlpha = f.alpha;
-            if (f.crystal) {
-                f.rot += f.spin * dt;
-                const cs = f.size * 0.7;
-                ctx.globalAlpha = f.alpha * 0.6;
-                ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(f.rot);
-                ctx.drawImage(crystals[(i & 1)], -cs / 2, -cs / 2, cs, cs);
-                ctx.restore();
-            } else {
-                ctx.drawImage(f.sprite, f.x - f.size / 2, f.y - f.size / 2, f.size, f.size);
-            }
-        }
-        ctx.globalAlpha = 1;
-    }
-
-    function setPointer(x, y) {
-        const now = performance.now();
-        if (pointer.active && now - pointer.t < 120) {
-            const dt = Math.max(now - pointer.t, 8) / 1000;
-            pointer.vx = (x - pointer.x) / dt;
-            pointer.vy = (y - pointer.y) / dt;
-        }
-        pointer.x = x; pointer.y = y; pointer.t = now; pointer.active = true;
-    }
-    window.addEventListener('pointermove', e => setPointer(e.clientX, e.clientY), { passive: true });
-    window.addEventListener('touchmove', e => { const t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
-    window.addEventListener('touchstart', e => { const t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
-    const off = () => { pointer.active = false; pointer.vx = pointer.vy = 0; };
-    window.addEventListener('touchend', off, { passive: true });
-    window.addEventListener('touchcancel', off, { passive: true });
-    document.addEventListener('mouseleave', off);
-    window.addEventListener('resize', () => { if (running) resize(); });
-
-    window.MceSnow = {
-        start() {
-            if (running || reduce) return;
-            running = true; resize(); last = performance.now();
-            raf = requestAnimationFrame(frame);
-        },
-        stop() {
-            running = false; cancelAnimationFrame(raf);
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-        }
-    };
-    if (document.body.classList.contains('snow-theme')) window.MceSnow.start();
-})();
 </script>
 </body>
 </html>
