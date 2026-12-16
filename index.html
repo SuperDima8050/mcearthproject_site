@@ -14349,7 +14349,7 @@ function renderMerlMarkdown(raw){
 
 (function() {
     const CLUCK_URL = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/clukshroom_mob.gif';
-    // 🎁 Новогодний подарок: выдаётся автоматически при заходе в аккаунт с 16 декабря до 1 января
+    // 🐻 New Year Bear: появляется на экране с 16 декабря до 1 января, нужно успеть кликнуть
     const GIFT_URL   = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/new_year_bear.gif';
     const GIFT_START = new Date(2026, 11, 16, 0, 0, 0);   // 16 дек 2026
     const GIFT_END   = new Date(2027, 0, 1, 0, 0, 0);     // до 1 янв 2027 (не включая)
@@ -14411,6 +14411,16 @@ const st = document.createElement('style');
         }
         #_ce_mob:hover, #_ce_mob:active {
             filter:drop-shadow(0 0 8px #ffe000) drop-shadow(0 2px 5px rgba(0,0,0,0.6));
+        }
+        #_ge_bear {
+            position:fixed; z-index:99999; cursor:pointer;
+            width:72px; height:72px;
+            filter:drop-shadow(0 2px 6px rgba(0,0,0,0.55));
+            animation:_ce_in 0.3s ease-out forwards;
+            touch-action:manipulation; user-select:none; -webkit-user-drag:none;
+        }
+        #_ge_bear:hover, #_ge_bear:active {
+            filter:drop-shadow(0 0 10px #ff3b3b) drop-shadow(0 2px 6px rgba(0,0,0,0.55));
         }
         .ce-badge {
             width:16px; height:16px; image-rendering:pixelated;
@@ -14628,7 +14638,7 @@ window.applyDecorations = function applyDecorations() {
             if (badges.gift) {
                 const img = new Image();
                 img.src = GIFT_URL; img.className = 'ce-badge';
-                img.alt = '🎁'; img.title = 'Новогодний подарок 2026';
+                img.alt = '🎁'; img.title = 'New Year Bear';
                 img.style.cssText = `width:${size+2}px;height:${size+2}px;vertical-align:middle;margin-left:3px;`;
                 el.appendChild(img);
             }
@@ -14671,7 +14681,7 @@ window.applyDecorations = function applyDecorations() {
             if (badges.gift) {
                 const img = new Image();
                 img.src = GIFT_URL; img.className = 'ce-badge';
-                img.alt = '🎁'; img.title = 'Новогодний подарок 2026';
+                img.alt = '🎁'; img.title = 'New Year Bear';
                 img.style.cssText = `width:20px;height:20px;vertical-align:middle;`;
                 badgesEl.appendChild(img);
             }
@@ -14730,7 +14740,7 @@ window.applyDecorations = function applyDecorations() {
                 if (badges.gift) {
                     const img = new Image();
                     img.src = GIFT_URL; img.className = 'ce-badge';
-                    img.alt = '🎁'; img.title = 'Новогодний подарок 2026';
+                    img.alt = '🎁'; img.title = 'New Year Bear';
                     img.style.cssText = 'width:28px;height:28px;margin:0 2px;';
                     ppEaster.appendChild(img);
                 }
@@ -14755,13 +14765,51 @@ window.applyDecorations = function applyDecorations() {
                 const ru = (window.currentLang || 'ru') === 'ru';
                 window.showInfoBanner(
                     `<img src="${GIFT_URL}" style="width:26px;height:26px;vertical-align:middle;margin-right:6px;">` +
-                    (ru ? 'Тебе выдан новогодний подарок! 🎄' : 'You received a New Year gift! 🎄'),
+                    (ru ? 'Ты поймал New Year Bear! 🎄' : 'You caught the New Year Bear! 🎄'),
                     'success'
                 );
             }
             applyDecorations();
             if (!_decoInterval) _decoInterval = setInterval(applyDecorations, 2000);
         } catch(e) { console.error('[Gift] grant error:', e); }
+    }
+
+    let _giftTimer = null;
+    function spawnBear() {
+        if (!isGiftPeriod() || !window.currentAccount || _myCaught.gift) { stopBear(); return; }
+        document.getElementById('_ge_bear')?.remove();
+        const sz = 72, pad = 20;
+        const x = pad + Math.random() * Math.max(window.innerWidth  - sz - pad * 2, 1);
+        const y = pad + Math.random() * Math.max(window.innerHeight - sz - pad * 2, 1);
+        const bear = document.createElement('img');
+        bear.id = '_ge_bear'; bear.src = GIFT_URL; bear.alt = '';
+        bear.draggable = false;
+        bear.style.left = x + 'px'; bear.style.top = y + 'px';
+        async function catchBear(e) {
+            e.preventDefault(); e.stopPropagation();
+            bear.style.animation = '_ce_out 0.25s ease-in forwards';
+            setTimeout(() => bear.remove(), 260);
+            stopBear();
+            await grantGift();
+        }
+        bear.addEventListener('click', catchBear);
+        bear.addEventListener('touchstart', catchBear, { passive: false });
+        document.body.appendChild(bear);
+        setTimeout(() => {
+            if (document.getElementById('_ge_bear') === bear) {
+                bear.style.animation = '_ce_out 0.25s ease-in forwards';
+                setTimeout(() => bear.remove(), 260);
+            }
+        }, 7000 + Math.random() * 4000);
+    }
+    function stopBear() {
+        if (_giftTimer) { clearTimeout(_giftTimer); _giftTimer = null; }
+        document.getElementById('_ge_bear')?.remove();
+    }
+    function scheduleBear(first) {
+        if (!isGiftPeriod() || !window.currentAccount || _myCaught.gift) return;
+        _giftTimer = setTimeout(() => { spawnBear(); scheduleBear(false); },
+            first ? 3000 + Math.random() * 3000 : 9000 + Math.random() * 9000);
     }
 
     function onMyCatch() {
@@ -14859,7 +14907,7 @@ function spawnCluck() {
             _myCaught.gift = myBadges.gift;
         }
 
-        await grantGift();
+        scheduleBear(true);
 
         if (_catchers.size > 0) {
             applyDecorations();
