@@ -14349,6 +14349,11 @@ function renderMerlMarkdown(raw){
 
 (function() {
     const CLUCK_URL = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/clukshroom_mob.gif';
+    // 🎁 Новогодний подарок: выдаётся автоматически при заходе в аккаунт с 16 декабря до 1 января
+    const GIFT_URL   = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/new_year_bear.gif';
+    const GIFT_START = new Date(2026, 11, 16, 0, 0, 0);   // 16 дек 2026
+    const GIFT_END   = new Date(2027, 0, 1, 0, 0, 0);     // до 1 янв 2027 (не включая)
+    function isGiftPeriod() { const n = new Date(); return n >= GIFT_START && n < GIFT_END; }
     const BRAINROT_URL = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/67_Idle_brainrot.gif';
     
     // Дата переключения с cluckshroom на 67: 8 мая 2026 0:00:00
@@ -14389,7 +14394,7 @@ function renderMerlMarkdown(raw){
 
     const activeMob = getActiveMob();
     const SEASON = String(new Date().getFullYear());
-    let _myCaught = { cluckshroom: false, badge_67: false };   
+    let _myCaught = { cluckshroom: false, badge_67: false, gift: false };   
     let _catchers  = new Map(); // Map<nick, {cluckshroom: bool, badge_67: bool}>
     let _spawnTimer = null, _decoInterval = null;
 
@@ -14455,9 +14460,14 @@ async function getSb() {
     async function loadCatchers() {
         const sb = await getSb(); if (!sb) return;
         try {
-            const { data, error } = await sb.from('easter_egg')
-                .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator')
+            let { data, error } = await sb.from('easter_egg')
+                .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator, badge_gift')
                 .eq('season', SEASON);
+            if (error) { // если колонки badge_gift ещё нет — грузим без неё, чтобы остальные значки не пропали
+                ({ data, error } = await sb.from('easter_egg')
+                    .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator')
+                    .eq('season', SEASON));
+            }
             if (error || !data) return;
             data.forEach(row => {
                 if (row.nick) {
@@ -14466,7 +14476,8 @@ async function getSb() {
                         cluckshroom: !!row.cluckshroom_badge,
                         badge_67: !!row.badge_67,
                         admin: !!row.badge_admin,
-                        moderator: !!row.badge_moderator
+                        moderator: !!row.badge_moderator,
+                        gift: !!row.badge_gift
                     });
                 }
             });
@@ -14477,6 +14488,7 @@ async function getSb() {
                 const myBadges = _catchers.get(myNick);
                 _myCaught.cluckshroom = myBadges.cluckshroom;
                 _myCaught.badge_67 = myBadges.badge_67;
+                _myCaught.gift = myBadges.gift;
             }
         } catch(e) {}
     }
@@ -14542,7 +14554,10 @@ async function getSb() {
                     const nickLower = nick.toLowerCase();
                     _catchers.set(nickLower, {
                         cluckshroom: !!payload.new.cluckshroom_badge,
-                        badge_67: !!payload.new.badge_67
+                        badge_67: !!payload.new.badge_67,
+                        admin: !!payload.new.badge_admin,
+                        moderator: !!payload.new.badge_moderator,
+                        gift: !!payload.new.badge_gift
                     });
                     applyDecorations(); 
                 }
@@ -14563,7 +14578,7 @@ window.applyDecorations = function applyDecorations() {
             if (!nickText || !_catchers.has(nickText)) return;
             
             const badges = _catchers.get(nickText);
-            if (!badges.cluckshroom && !badges.badge_67 && !badges.admin && !badges.moderator) return;
+            if (!badges.cluckshroom && !badges.badge_67 && !badges.gift && !badges.admin && !badges.moderator) return;
 
             el.style.whiteSpace = 'nowrap';
 
@@ -14609,6 +14624,14 @@ window.applyDecorations = function applyDecorations() {
                 img.style.cssText = `width:${size*2}px;height:${size}px;image-rendering:pixelated;vertical-align:middle;margin-left:3px;`;
                 el.appendChild(img);
             }
+
+            if (badges.gift) {
+                const img = new Image();
+                img.src = GIFT_URL; img.className = 'ce-badge';
+                img.alt = '🎁'; img.title = 'Новогодний подарок 2026';
+                img.style.cssText = `width:${size+2}px;height:${size+2}px;vertical-align:middle;margin-left:3px;`;
+                el.appendChild(img);
+            }
         }
 
         // Значки на именах в постройках
@@ -14642,6 +14665,14 @@ window.applyDecorations = function applyDecorations() {
                 img.src = BRAINROT_URL; img.className = 'ce-badge';
                 img.alt = '🧠'; img.title = 'Brainrot 67';
                 img.style.cssText = `width:32px;height:16px;image-rendering:pixelated;vertical-align:middle;`;
+                badgesEl.appendChild(img);
+            }
+
+            if (badges.gift) {
+                const img = new Image();
+                img.src = GIFT_URL; img.className = 'ce-badge';
+                img.alt = '🎁'; img.title = 'Новогодний подарок 2026';
+                img.style.cssText = `width:20px;height:20px;vertical-align:middle;`;
                 badgesEl.appendChild(img);
             }
         }
@@ -14696,9 +14727,41 @@ window.applyDecorations = function applyDecorations() {
                     img.style.cssText = 'width:44px;height:22px;image-rendering:pixelated;margin:0 -4px 0 -4px;';
                     ppEaster.appendChild(img);
                 }
-                ppEaster.style.minHeight = (badges.cluckshroom || badges.badge_67) ? '25px' : '0';
+                if (badges.gift) {
+                    const img = new Image();
+                    img.src = GIFT_URL; img.className = 'ce-badge';
+                    img.alt = '🎁'; img.title = 'Новогодний подарок 2026';
+                    img.style.cssText = 'width:28px;height:28px;margin:0 2px;';
+                    ppEaster.appendChild(img);
+                }
+                ppEaster.style.minHeight = (badges.cluckshroom || badges.badge_67 || badges.gift) ? '30px' : '0';
             }
         }
+    }
+
+    async function grantGift() {
+        if (!isGiftPeriod() || !window.currentAccount || _myCaught.gift) return;
+        const sb = await getSb(); if (!sb) return;
+        const nick = window.currentAccount.nick;
+        try {
+            const { error } = await sb.from('easter_egg')
+                .upsert({ season: SEASON, nick, badge_gift: true }, { onConflict: 'season,nick' });
+            if (error) { console.error('[Gift] error:', error); return; }
+            const nl = nick.toLowerCase();
+            if (!_catchers.has(nl)) _catchers.set(nl, { cluckshroom: false, badge_67: false, admin: false, moderator: false });
+            _catchers.get(nl).gift = true;
+            _myCaught.gift = true;
+            if (typeof window.showInfoBanner === 'function') {
+                const ru = (window.currentLang || 'ru') === 'ru';
+                window.showInfoBanner(
+                    `<img src="${GIFT_URL}" style="width:26px;height:26px;vertical-align:middle;margin-right:6px;">` +
+                    (ru ? 'Тебе выдан новогодний подарок! 🎄' : 'You received a New Year gift! 🎄'),
+                    'success'
+                );
+            }
+            applyDecorations();
+            if (!_decoInterval) _decoInterval = setInterval(applyDecorations, 2000);
+        } catch(e) { console.error('[Gift] grant error:', e); }
     }
 
     function onMyCatch() {
@@ -14793,7 +14856,10 @@ function spawnCluck() {
             const myBadges = _catchers.get(myNick);
             _myCaught.cluckshroom = myBadges.cluckshroom;
             _myCaught.badge_67 = myBadges.badge_67;
+            _myCaught.gift = myBadges.gift;
         }
+
+        await grantGift();
 
         if (_catchers.size > 0) {
             applyDecorations();
