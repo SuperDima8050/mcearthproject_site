@@ -5471,6 +5471,8 @@
 
 <div id="page-load-bar" style="position:fixed;top:0;left:0;width:0%;height:3px;background:linear-gradient(90deg,#4a8c00,#6abf00,#8bc34a,#6abf00);z-index:99999;box-shadow:0 0 8px #6abf00,0 0 2px #fff;transition:width 0.3s ease;border-radius:0 2px 2px 0;"></div>
 <script>
+window._e = function(v){ return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); };
+window._u = function(v){ v = String(v == null ? '' : v).trim(); return /^(https?:\/\/|blob:|data:image\/)/i.test(v) ? window._e(v) : ''; };
 (function(){
     const bar = document.getElementById('page-load-bar');
     let w = 0;
@@ -6335,7 +6337,7 @@
                     const isVerified = _newsVerifiedMap[authorLower] || news.author_verified;
                     const verifiedBadge = isVerified ? '<span class="verified-badge" title="' + (currentLang==='ru'?'Верифицированный автор':'Verified author') + '"><i class="fas fa-check"></i></span>' : '';
                     const avatarHtml = avatar
-                        ? `<img class="bp-card-avatar" src="${avatar}" alt="" loading="lazy" style="width:22px;height:22px;">`
+                        ? `<img class="bp-card-avatar" src="${_u(avatar)}" alt="" loading="lazy" style="width:22px;height:22px;">`
                         : `<span class="bp-card-avatar-placeholder" style="width:22px;height:22px;min-width:22px;"><i class="fas fa-user" style="font-size:10px;color:#fff;"></i></span>`;
                     authorHTML = `<div class="news-author" style="cursor:pointer;" onclick="openPlayerProfile('${escapeHtml(news.author)}','news')">${_wrapAvatar(avatarHtml, news.author)}<span class="player-author-link">${escapeHtml(news.author)}${verifiedBadge}</span></div>`;
                 }
@@ -6369,7 +6371,7 @@
                             const slidesHtml = imgs.slice(0, visible).map((url, i) => {
                                 const isLast = hasMore && i === visible - 1;
                                 return `<div class="news-carousel-slide" data-nc-open="${uid}" data-nc-idx="${i}">
-                                    <img src="${url}" loading="lazy" alt="">
+                                    <img src="${_u(url)}" loading="lazy" alt="">
                                     ${isLast ? `<div class="carousel-more-overlay">+${imgs.length - visible + 1}</div>` : ''}
                                 </div>`;
                             }).join('');
@@ -6458,7 +6460,7 @@
                             <button class="gallery-lightbox-close" id="nc-lb-close">✕</button>
                             <button class="gallery-lightbox-nav prev${idx===0?' hidden':''}" id="nc-lb-prev">&#8249;</button>
                             <div class="gallery-lightbox-img-wrap">
-                                <img src="${imgs[idx]}" alt="" id="nc-lb-img">
+                                <img src="${_u(imgs[idx])}" alt="" id="nc-lb-img">
                             </div>
                             <button class="gallery-lightbox-nav next${idx===total-1?' hidden':''}" id="nc-lb-next">&#8250;</button>
                             ${total > 1 ? `<div class="gallery-lightbox-counter">${idx+1} / ${total}</div>` : ''}`;
@@ -6838,7 +6840,7 @@
                     <h3 style="font-family:Minecraft,sans-serif;color:${isDark?'#e0e0e0':'#4a5d23'};margin-bottom:16px;display:flex;align-items:center;cursor:move;"><img src="${iconUrl('journal_icon.png')}" alt="" style="width:20px;height:20px;object-fit:contain;image-rendering:pixelated;vertical-align:middle;margin-right:6px;"> ${ru ? 'Добавить новость' : 'Add News'}<span style="margin-left:auto;font-size:0.7rem;opacity:0.5;font-family:Minecraft,sans-serif;">⠿ ${ru ? 'тащи' : 'drag'}</span></h3>
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:10px;background:rgba(107,142,35,0.1);border-radius:3px;border:2px solid ${isDark?'#555':'#8b7355'};">
                         ${currentAccount.avatar_url
-                            ? `<img class="bp-card-avatar" src="${currentAccount.avatar_url}" alt="" style="width:26px;height:26px;">`
+                            ? `<img class="bp-card-avatar" src="${_u(currentAccount.avatar_url)}" alt="" style="width:26px;height:26px;">`
                             : `<span class="bp-card-avatar-placeholder" style="width:26px;height:26px;"><i class="fas fa-user" style="font-size:12px;"></i></span>`}
                         <span style="font-family:Minecraft,sans-serif;font-size:0.85rem;font-weight:700;color:${isDark?'#e0e0e0':'#3e2723'};">${currentAccount.nick}${currentAccount.verified ? ' <span class=\"verified-badge\" title=\"Верифицирован\"><i class=\"fas fa-check\"></i></span>' : ''}</span>
                     </div>
@@ -6946,7 +6948,7 @@
                 const url = URL.createObjectURL(file);
                 const div = document.createElement('div');
                 div.className = 'nc-upload-thumb';
-                div.innerHTML = `<img src="${url}"><button class="nc-rm" data-idx="${idx}">✕</button>`;
+                div.innerHTML = `<img src="${_u(url)}"><button class="nc-rm" data-idx="${idx}">✕</button>`;
                 div.querySelector('.nc-rm').addEventListener('click', () => {
                     window._ncCarouselFiles.splice(idx, 1);
                     renderCarouselPreviews(container);
@@ -7637,12 +7639,12 @@
                 return `<div style="background:${isDark?'#1a1a1a':'#f5eed9'};border:2px solid ${isDark?'#444':'#c8b08a'};border-radius:3px;padding:14px;margin-bottom:12px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
                         <div style="display:flex;align-items:center;gap:8px;">
-                            <span style="font-family:Minecraft,sans-serif;font-size:0.95rem;font-weight:700;color:${isDark?'#e0e0e0':'#3e2723'};">${r.nick}</span>
+                            <span style="font-family:Minecraft,sans-serif;font-size:0.95rem;font-weight:700;color:${isDark?'#e0e0e0':'#3e2723'};">${_e(r.nick)}</span>
                             <span style="font-family:Minecraft,sans-serif;font-size:0.7rem;font-weight:700;color:${statusColor};background:${statusColor}22;padding:2px 7px;border-radius:2px;border:1px solid ${statusColor};">${statusLabel}</span>
                         </div>
                         <span style="font-family:Minecraft,sans-serif;font-size:0.7rem;opacity:0.6;">${date}</span>
                     </div>
-                    <p style="font-family:Minecraft,sans-serif;font-size:0.8rem;margin-bottom:6px;line-height:1.5;">${r.reason}</p>
+                    <p style="font-family:Minecraft,sans-serif;font-size:0.8rem;margin-bottom:6px;line-height:1.5;">${_e(r.reason)}</p>
                     ${r.links ? `<p style="font-family:Minecraft,sans-serif;font-size:0.75rem;opacity:0.7;margin-bottom:10px;">${ru ? 'Ссылки' : 'Links'}: ${r.links}</p>` : ''}
                     ${isPending ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
                         <button class="copy-btn" style="font-size:0.78rem;padding:5px 12px;background:linear-gradient(180deg,#1877f2,#1256b8);border-color:#1256b8;box-shadow:0 3px 0 #0a3d8a;" onclick="handleVerification('${r.id}','${r.nick}','approved')">
@@ -7781,7 +7783,7 @@
                 const statusColors = { pending: '#e8a020', approved: '#2e7d32', rejected: '#c62828' };
                 const statusLabels = { pending: ru ? 'Ожидает' : 'Pending', approved: ru ? 'Одобрена' : 'Approved', rejected: ru ? 'Отклонена' : 'Rejected' };
                 const date = new Date(rep.created_at).toLocaleDateString(ru ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                const imgPreview = rep.image_url ? `<div style="margin:8px 0;"><img src="${rep.image_url}" style="max-width:100%;max-height:120px;border-radius:3px;border:1px solid ${isDarkMode?'#444':'#c8b08a'};object-fit:cover;"></div>` : '';
+                const imgPreview = rep.image_url ? `<div style="margin:8px 0;"><img src="${_u(rep.image_url)}" style="max-width:100%;max-height:120px;border-radius:3px;border:1px solid ${isDarkMode?'#444':'#c8b08a'};object-fit:cover;"></div>` : '';
                 const actionBtns = rep.status === 'pending' ? `
                     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                         <button class="copy-btn" style="font-size:0.78rem;padding:5px 12px;background:linear-gradient(180deg,#2e7d32,#1b5e20);border-color:#1b5e20;box-shadow:0 3px 0 #0a3d0a;" onclick="resolveReport('${rep.id}','${rep.post_type}','${rep.post_id}','${encodeURIComponent(rep.image_url||'')}','${encodeURIComponent(rep.post_author||'')}','approve',false)">
@@ -10199,14 +10201,14 @@ document.addEventListener('DOMContentLoaded', markNoTranslate);
                 const authorLower = (bp.author || '').toLowerCase();
                 const authorAvatar = _bpAvatarMap[authorLower];
                 const _rawAvatarHtmlBp = authorAvatar
-                    ? `<img class="bp-card-avatar" src="${authorAvatar}" alt="" loading="lazy">`
+                    ? `<img class="bp-card-avatar" src="${_u(authorAvatar)}" alt="" loading="lazy">`
                     : `<span class="bp-card-avatar-placeholder"><i class="fas fa-user" style="color:#fff;"></i></span>`;
                 const avatarHtml = _wrapAvatar(_rawAvatarHtmlBp, bp.author);
 
                 card.innerHTML = `
                     ${isBpNew ? '<img src="https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/icon/new_icon.png" class="news-new-badge" style="position:absolute;top:8px;right:8px;z-index:10;width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));" title=\"Новое\" alt=\"new\">' : ''}
                     ${bp.image_url
-                        ? `<img class="bp-card-img" src="${bp.image_url}" data-lb-src="${bp.image_url}" alt="${escapeHtml(bp.name)}" loading="lazy">`
+                        ? `<img class="bp-card-img" src="${_u(bp.image_url)}" data-lb-src="${_u(bp.image_url)}" alt="${escapeHtml(bp.name)}" loading="lazy">`
                         : `<div class="bp-card-img-placeholder">🏗️</div>`
                     }
                     <div class="bp-card-body">
@@ -11712,7 +11714,7 @@ if (nameEl) { nameEl.textContent = ''; nameEl.style.color = ''; }
 
                 // Same avatar html as buildplates
                 const _rawAvGl = authorAvatar
-                    ? `<img class="bp-card-avatar" src="${authorAvatar}" alt="" loading="lazy">`
+                    ? `<img class="bp-card-avatar" src="${_u(authorAvatar)}" alt="" loading="lazy">`
                     : `<span class="bp-card-avatar-placeholder"><i class="fas fa-user" style="color:#fff;"></i></span>`;
                 const avatarHtml = _wrapAvatar(_rawAvGl, photo.author);
 
@@ -11728,7 +11730,7 @@ if (nameEl) { nameEl.textContent = ''; nameEl.style.color = ''; }
                 card.innerHTML = `
                     ${isGlNew ? '<img src="https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/icon/new_icon.png" class="news-new-badge" style="position:absolute;top:8px;right:8px;z-index:10;width:28px;height:28px;image-rendering:pixelated;filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));" title=\"Новое\" alt=\"new\">' : ''}
                     ${photo.image_url
-                        ? `<img class="bp-card-img gallery-tab-img" src="${photo.image_url}" data-lb-src="${photo.image_url}" alt="${escapeHtml(photo.title||'')}" loading="lazy">`
+                        ? `<img class="bp-card-img gallery-tab-img" src="${_u(photo.image_url)}" data-lb-src="${_u(photo.image_url)}" alt="${escapeHtml(photo.title||'')}" loading="lazy">`
                         : `<div class="bp-card-img-placeholder">🖼️</div>`}
                     <div class="bp-card-body">
                         <div class="bp-card-name">${escapeHtml(photo.title || (ru ? 'Без названия' : 'Untitled'))}</div>
@@ -12171,7 +12173,7 @@ if (nameEl) { nameEl.textContent = ''; nameEl.style.color = ''; }
 
                 if (imgUrl) {
                     const isGif = imgUrl.toLowerCase().endsWith('.gif');
-                    div.innerHTML = `<img src="${imgUrl}" alt="${name}" loading="${isGif?'eager':'lazy'}" style="pointer-events:none;${isGif?'image-rendering:auto;':''}" ${isGif?'data-gif="1"':''}>
+                    div.innerHTML = `<img src="${_u(imgUrl)}" alt="${name}" loading="${isGif?'eager':'lazy'}" style="pointer-events:none;${isGif?'image-rendering:auto;':''}" ${isGif?'data-gif="1"':''}>
                         <button class="pp-thumb-dots" title="...">&#8943;</button>
                         <div class="pp-thumb-overlay" style="pointer-events:none;"><div class="pp-thumb-name">${name}</div></div>`;
                     div.addEventListener('click', (e) => {
