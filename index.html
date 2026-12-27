@@ -14408,16 +14408,6 @@ function renderMerlMarkdown(raw){
     const SEASON = String(new Date().getFullYear());
     let _myCaught = { cluckshroom: false, badge_67: false, gift: false };   
     let _catchers  = new Map(); // Map<nick, {cluckshroom: bool, badge_67: bool}>
-    [CLUCK_URL, BRAINROT_URL, GIFT_URL].forEach(u => { const i = new Image(); i.src = u; });
-    const _CATCH_CACHE_KEY = 'mce_catchers_v1';
-    try {
-        const cached = JSON.parse(localStorage.getItem(_CATCH_CACHE_KEY) || '[]');
-        cached.forEach(([k, v]) => _catchers.set(k, v));
-    } catch (e) {}
-    function saveCatchersCache() {
-        try { localStorage.setItem(_CATCH_CACHE_KEY, JSON.stringify([..._catchers])); } catch (e) {}
-    }
-    window.addEventListener('pagehide', saveCatchersCache);
     let _spawnTimer = null, _decoInterval = null;
 
 const st = document.createElement('style');
@@ -14501,7 +14491,6 @@ async function getSb() {
                     .eq('season', SEASON));
             }
             if (error || !data) return;
-            _catchers.clear();
             data.forEach(row => {
                 if (row.nick) {
                     const nickLower = row.nick.toLowerCase();
@@ -14515,9 +14504,6 @@ async function getSb() {
                 }
             });
             
-            saveCatchersCache();
-            applyDecorations();
-
             // Проверяем свои значки
             const myNick = window.currentAccount?.nick?.toLowerCase();
             if (myNick && _catchers.has(myNick)) {
@@ -14627,7 +14613,6 @@ async function getSb() {
         function run() {
             raf = 0;
             if (obs) obs.disconnect();
-            if (window.applyDecorations && document.querySelector('.player-author-link:not([data-deco])')) window.applyDecorations();
             document.querySelectorAll('.player-author-link, #bp-logged-in-name').forEach(fitAuthor);
             if (obs) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
         }
@@ -14718,7 +14703,7 @@ window.applyDecorations = function applyDecorations() {
         }
 
         // Значки на именах в постройках
-        document.querySelectorAll('.player-author-link').forEach(el => { addBadges(el, 16); el.dataset.deco = '1'; });
+        document.querySelectorAll('.player-author-link').forEach(el => addBadges(el, 16));
 
         // Значки на именах в лидерборде
         
