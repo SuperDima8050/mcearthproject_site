@@ -14590,10 +14590,11 @@ async function getSb() {
                 i.style.marginLeft = i.dataset.ml0;
             });
             if (!el.querySelector('.ce-badge, .ref-mob-badge')) return;
-            const card = el.closest('.bp-card, .news-item, .news-card') || el.parentElement;
+            const card = el.closest('.bp-card, .news-item, .news-card, #bp-logged-in-box') || el.parentElement;
+            const inset = card.id === 'bp-logged-in-box' ? 16 : 2;
             if (!card) return;
             for (let i = 0; i < 4; i++) {
-                const limit = card.getBoundingClientRect().right - 2;
+                const limit = card.getBoundingClientRect().right - inset;
                 const over = [...el.children].find(c => c.tagName === 'IMG' && c.getBoundingClientRect().right - (parseFloat(c.dataset.padr) || 0) > limit);
                 if (!over) break;
                 const br = document.createElement('br');
@@ -14606,7 +14607,7 @@ async function getSb() {
         function run() {
             raf = 0;
             if (obs) obs.disconnect();
-            document.querySelectorAll('.player-author-link').forEach(fitAuthor);
+            document.querySelectorAll('.player-author-link, #bp-logged-in-name').forEach(fitAuthor);
             if (obs) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
         }
         function schedule() { if (!raf) raf = requestAnimationFrame(run); }
@@ -14703,14 +14704,15 @@ window.applyDecorations = function applyDecorations() {
 
         // Значок на собственном нике в личном кабинете ("Ты вошёл как ...")
         const loggedInNameEl = document.getElementById('bp-logged-in-name');
-        if (loggedInNameEl) addBadges(loggedInNameEl, 16, true);
+        if (loggedInNameEl) addBadges(loggedInNameEl, 16);
 
         if (window.fitAuthorBadges) window.fitAuthorBadges();
 
         // Значок в профиле
         const badgesEl = document.getElementById('bp-profile-badges');
         const myNick = window.currentAccount?.nick?.toLowerCase();
-        if (badgesEl && myNick && _catchers.has(myNick)) {
+        if (badgesEl) badgesEl.querySelectorAll('.ce-badge').forEach(b => b.remove());
+        if (false && badgesEl && myNick && _catchers.has(myNick)) {
             badgesEl.querySelectorAll('.ce-badge').forEach(b => b.remove());
             
             const badges = _catchers.get(myNick);
