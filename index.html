@@ -5827,7 +5827,7 @@
                                     <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
                                         <div class="bp-logged-in-name" id="bp-logged-in-name" style="display:inline;"></div>
                                         <button class="verify-request-btn" id="verify-request-btn" title="" onclick="showVerifyRequestModal()" style="display:none;"><i class="fas fa-check"></i></button>
-                                        <div id="bp-profile-badges" style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;"></div>
+                                        <div id="bp-profile-badges" style="display:flex;align-items:center;gap:0;flex-wrap:wrap;margin-top:2px;"></div>
                                     </div>
                                     <div id="bp-email-verified-badge" style="display:none;margin-top:4px;" class="bp-email-text"></div>
                                     <div id="bp-join-date" style="display:none;font-size:0.72rem;font-weight:600;margin-top:3px;opacity:0.75;"></div>
@@ -14719,7 +14719,7 @@ window.applyDecorations = function applyDecorations() {
                 const img = new Image();
                 img.src = CLUCK_URL; img.className = 'ce-badge';
                 img.alt = '🐔'; img.title = 'Cluckshroom';
-                img.style.cssText = `width:16px;height:16px;image-rendering:pixelated;vertical-align:middle;`;
+                img.style.cssText = 'width:22px;height:22px;image-rendering:pixelated;margin:0 -1px 0 -5px;';
                 badgesEl.appendChild(img);
             }
             
@@ -14727,7 +14727,7 @@ window.applyDecorations = function applyDecorations() {
                 const img = new Image();
                 img.src = BRAINROT_URL; img.className = 'ce-badge';
                 img.alt = '🧠'; img.title = 'Brainrot 67';
-                img.style.cssText = `width:32px;height:16px;image-rendering:pixelated;vertical-align:middle;`;
+                img.style.cssText = 'width:44px;height:22px;image-rendering:pixelated;margin:0 -4px;';
                 badgesEl.appendChild(img);
             }
 
@@ -14735,7 +14735,7 @@ window.applyDecorations = function applyDecorations() {
                 const img = new Image();
                 img.src = GIFT_URL; img.className = 'ce-badge';
                 img.alt = '🎁'; img.title = 'New Year Bear';
-                img.style.cssText = `width:17px;height:17px;vertical-align:middle;`;
+                img.style.cssText = 'width:24px;height:24px;margin:0 2px;';
                 badgesEl.appendChild(img);
             }
         }
