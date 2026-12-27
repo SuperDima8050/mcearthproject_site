@@ -14594,7 +14594,7 @@ async function getSb() {
             const inset = card.id === 'bp-logged-in-box' ? 16 : 2;
             if (!card) return;
             for (let i = 0; i < 4; i++) {
-                const limit = card.getBoundingClientRect().right - inset;
+                const limit = card.id === 'bp-logged-in-box' ? el.parentElement.parentElement.getBoundingClientRect().right + 6 : card.getBoundingClientRect().right - inset;
                 const over = [...el.children].find(c => c.tagName === 'IMG' && c.getBoundingClientRect().right - (parseFloat(c.dataset.padr) || 0) > limit);
                 if (!over) break;
                 const br = document.createElement('br');
