@@ -3628,10 +3628,16 @@
             font-weight: 700;
             color: #3e2723;
             flex: 1;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            min-width: 0;
+            display: flex;
+            align-items: center;
             white-space: nowrap;
+            overflow: hidden;
         }
+        .lb-name .verified-badge { width: 14px; height: 14px; margin-left: 4px; }
+        .lb-name .verified-badge::after { width: 14px; height: 14px; }
+        .lb-nick { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+        .lb-name .verified-badge, .lb-name .role-badge, .lb-name .ref-mob-badge { flex-shrink: 0; }
         body.dark-theme .lb-name { color: #e0e0e0; }
         .lb-score {
             font-family: Minecraft, sans-serif;
@@ -13564,7 +13570,7 @@ async function doDeleteSubdomain() {
                 var _lbStatusKey = _statusKey(entry.nick);
                 var avatarHtml = _rawAvLb; // raw, no wrap — status goes on outer container
                 var verifiedHtml = accInfo.verified
-                    ? '<span class="verified-badge" style="width:14px;height:14px;margin-left:3px;"><i class="fas fa-check" style="font-size:8px;"></i></span>'
+                    ? '<span class="verified-badge"><i class="fas fa-check"></i></span>'
                     : '';
 
                 var scoreIcon = '';
@@ -13582,7 +13588,7 @@ async function doDeleteSubdomain() {
                 row.className = 'lb-row';
                 row.innerHTML = rankHtml +
                     '<span class="lb-av-outer"><div class="lb-avatar">' + avatarHtml + '</div><span class="av-status ' + _lbStatusKey + '"></span></span>' +
-                    '<span class="lb-name">' + escapeHtml(entry.nick) + verifiedHtml + (refBadge?' '+refBadge:'') + '</span>' +
+                    '<span class="lb-name"><span class="lb-nick">' + escapeHtml(entry.nick) + '</span>' + verifiedHtml + '</span>' +
                     '<span class="lb-score">' + scoreIcon + ' ' + fmtNum(entry.score) + '</span>';
 
                 row.addEventListener('click', function(){
@@ -13623,14 +13629,14 @@ async function doDeleteSubdomain() {
             var accInfo = _lbAvatarCache[(entry.nick||'').toLowerCase()] || {};
             var avatarHtml = accInfo.avatar ? '<img src="' + accInfo.avatar + '" alt="">' : '<i class="fas fa-user"></i>';
             var _lbStatusKey2 = _statusKey(entry.nick);
-            var verifiedHtml = accInfo.verified ? '<span class="verified-badge" style="width:14px;height:14px;margin-left:3px;"><i class="fas fa-check" style="font-size:8px;"></i></span>' : '';
+            var verifiedHtml = accInfo.verified ? '<span class="verified-badge"><i class="fas fa-check"></i></span>' : '';
             var scoreIcon = _lbMode === 'likes' ? '<i class="fas fa-thumbs-up" style="font-size:0.7rem;opacity:0.7;"></i>'
                 : _lbMode === 'downloads' ? '<img src="https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/icon/map_icon.png" style="width:12px;height:12px;image-rendering:pixelated;">'
                 : '<img src="https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/icon/health_icon.png" style="width:12px;height:12px;image-rendering:pixelated;">';
             var refBadge = (_lbMode === 'referrals' && typeof getRefBadgeHTML === 'function') ? getRefBadgeHTML(entry.score) : '';
             var row = document.createElement('div');
             row.className = 'lb-row';
-            row.innerHTML = rankHtml + '<span class="lb-av-outer"><div class="lb-avatar">' + avatarHtml + '</div><span class="av-status ' + _lbStatusKey2 + '"></span></span>' + '<span class="lb-name">' + escapeHtml(entry.nick) + verifiedHtml + (refBadge?' '+refBadge:'') + '</span>' + '<span class="lb-score">' + scoreIcon + ' ' + fmtNum(entry.score) + '</span>';
+            row.innerHTML = rankHtml + '<span class="lb-av-outer"><div class="lb-avatar">' + avatarHtml + '</div><span class="av-status ' + _lbStatusKey2 + '"></span></span>' + '<span class="lb-name"><span class="lb-nick">' + escapeHtml(entry.nick) + '</span>' + verifiedHtml + '</span>' + '<span class="lb-score">' + scoreIcon + ' ' + fmtNum(entry.score) + '</span>';
             row.addEventListener('click', function() { openPlayerProfile(entry.nick, 'buildplates'); });
             listEl.appendChild(row);
         });
@@ -14627,14 +14633,14 @@ window.applyDecorations = function applyDecorations() {
             el.querySelectorAll('.ce-badge, .ce-badge-wrap, .role-badge, br.ce-br').forEach(b => b.remove());
             
             // Search through ALL child nodes for text (avatar-status-wrap may be first now)
-            const nickNode = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0);
+            const nickNode = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0) || el.querySelector('.lb-nick')?.firstChild;
             const nickText = (nickNode?.textContent || '').trim().toLowerCase();
             if (!nickText || !_catchers.has(nickText)) return;
             
             const badges = _catchers.get(nickText);
             if (!badges.cluckshroom && !badges.badge_67 && !badges.gift && !badges.admin && !badges.moderator) return;
 
-            el.style.whiteSpace = 'nowrap';
+            if (!el.classList.contains('lb-name')) el.style.whiteSpace = 'nowrap';
 
             // ADMIN/MODER вставляем сразу после галочки верификации
             let roleAnchor = el.querySelector('.verified-badge');
@@ -14700,8 +14706,7 @@ window.applyDecorations = function applyDecorations() {
         document.querySelectorAll('.player-author-link').forEach(el => addBadges(el, 16));
 
         // Значки на именах в лидерборде
-        document.querySelectorAll('.lb-name').forEach(el => addBadges(el, 14));
-
+        
         // Значок на собственном нике в личном кабинете ("Ты вошёл как ...")
         const loggedInNameEl = document.getElementById('bp-logged-in-name');
         if (loggedInNameEl) addBadges(loggedInNameEl, 16);
