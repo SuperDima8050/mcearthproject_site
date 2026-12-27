@@ -3660,6 +3660,8 @@
             min-width: 0;
             display: inline;
             vertical-align: middle;
+            white-space: nowrap;
+            line-height: 1.5;
         }
         .player-author-link:hover { opacity: 0.7; }
 
@@ -8639,14 +8641,14 @@ document.addEventListener('DOMContentLoaded', markNoTranslate);
             const refs = ru ? 'рефералов' : 'referrals';
             const size = large ? '40px' : '24px';
             const levels = [
-                { min: 1,   src: 'rabbit_mob.gif',       label: ru ? 'Кролик'       : 'Rabbit'       , emoji: '🐰' },
-                { min: 10,  src: 'horned_sheep_mob.gif',  label: ru ? 'Рогатая Овца' : 'Horned Sheep'  , emoji: '🐑' },
-                { min: 100, src: 'furnace_golem_mob.gif', label: ru ? 'Печной Голем' : 'Furnace Golem' , emoji: '🔥' },
-                { min: 200, src: 'jolly_llama_mob.gif',   label: ru ? 'Джолли Лама'  : 'Jolly Llama'   , emoji: '🦙✨' },
+                { min: 1,   padl: 0.228, src: 'rabbit_mob.gif', label: ru ? 'Кролик'       : 'Rabbit'       , emoji: '🐰' },
+                { min: 10,  padl: 0.052, src: 'horned_sheep_mob.gif', label: ru ? 'Рогатая Овца' : 'Horned Sheep'  , emoji: '🐑' },
+                { min: 100, padl: 0, src: 'furnace_golem_mob.gif', label: ru ? 'Печной Голем' : 'Furnace Golem' , emoji: '🔥' },
+                { min: 200, padl: 0.192, src: 'jolly_llama_mob.gif', label: ru ? 'Джолли Лама'  : 'Jolly Llama'   , emoji: '🦙✨' },
             ];
             return levels
                 .filter(l => count >= l.min)
-                .map(l => `<img class="ref-mob-badge" src="${REF_MOB_BASE}${l.src}" width="${size}" height="${size}" title="${count} ${refs} — ${l.label} ${l.emoji}" />`)
+                .map(l => `<img class="ref-mob-badge" src="${REF_MOB_BASE}${l.src}" width="${size}" height="${size}" style="${l.pad ? 'margin-left:' + (3 - l.pad[0] * parseInt(size)).toFixed(1) + 'px;margin-right:' + (-l.pad[1] * parseInt(size)).toFixed(1) + 'px;' : ''}" data-padr="${l.pad ? l.pad[1] * parseInt(size) : 0}" data-padl="${l.padl * parseInt(size)}" title="${count} ${refs} — ${l.label} ${l.emoji}" />`)
                 .join('');
         }
 
@@ -14348,6 +14350,11 @@ function renderMerlMarkdown(raw){
 })();
 
 (function() {
+    const BADGE_PAD = { cluck: [0, 0], b67: [0, 0], gift: [0, 0] };
+    function padStyle(key, w) {
+        const p = BADGE_PAD[key] || [0, 0];
+        return `margin-left:${(3 - p[0] * w).toFixed(1)}px;margin-right:${(-p[1] * w).toFixed(1)}px;`;
+    }
     const CLUCK_URL = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/clukshroom_mob.gif';
     const GIFT_URL   = 'https://sqlylxcnoqehorlgmztm.supabase.co/storage/v1/object/public/icons/easter-badges/new_year_bear.gif';
     const GIFT_START = new Date(2026, 11, 16, 0, 0, 0);
@@ -14574,12 +14581,49 @@ async function getSb() {
             .subscribe();
     }
 
+    // Умный перенос значков: на новую строку уходят только те значки, которые не помещаются в карточку
+    (function () {
+        function fitAuthor(el) {
+            el.querySelectorAll('br.ce-br').forEach(b => b.remove());
+            el.querySelectorAll('img[data-padl]').forEach(i => {
+                if (!('ml0' in i.dataset)) i.dataset.ml0 = i.style.marginLeft;
+                i.style.marginLeft = i.dataset.ml0;
+            });
+            if (!el.querySelector('.ce-badge, .ref-mob-badge')) return;
+            const card = el.closest('.bp-card, .news-item, .news-card') || el.parentElement;
+            if (!card) return;
+            for (let i = 0; i < 4; i++) {
+                const limit = card.getBoundingClientRect().right - 2;
+                const over = [...el.children].find(c => c.tagName === 'IMG' && c.getBoundingClientRect().right - (parseFloat(c.dataset.padr) || 0) > limit);
+                if (!over) break;
+                const br = document.createElement('br');
+                br.className = 'ce-br';
+                el.insertBefore(br, over);
+                over.style.marginLeft = (-(parseFloat(over.dataset.padl) || 0)) + 'px';
+            }
+        }
+        let raf = 0, obs = null;
+        function run() {
+            raf = 0;
+            if (obs) obs.disconnect();
+            document.querySelectorAll('.player-author-link').forEach(fitAuthor);
+            if (obs) obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+        }
+        function schedule() { if (!raf) raf = requestAnimationFrame(run); }
+        obs = new MutationObserver(schedule);
+        obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
+        window.addEventListener('resize', schedule);
+        window.addEventListener('load', schedule);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+        window.fitAuthorBadges = run;
+    })();
+
 window.applyDecorations = function applyDecorations() {
         if (_catchers.size === 0) return;
 
-        function addBadges(el, size) {
+        function addBadges(el, size, roleOnly) {
             if (!el) return;
-            el.querySelectorAll('.ce-badge, .ce-badge-wrap, .role-badge').forEach(b => b.remove());
+            el.querySelectorAll('.ce-badge, .ce-badge-wrap, .role-badge, br.ce-br').forEach(b => b.remove());
             
             // Search through ALL child nodes for text (avatar-status-wrap may be first now)
             const nickNode = [...el.childNodes].find(n => n.nodeType === Node.TEXT_NODE && n.textContent.trim().length > 0);
@@ -14618,11 +14662,15 @@ window.applyDecorations = function applyDecorations() {
                 insertRoleBadge(span);
             }
 
+            if (roleOnly) return;
+
             if (badges.cluckshroom) {
                 const img = new Image();
                 img.src = CLUCK_URL; img.className = 'ce-badge';
                 img.alt = '🐔'; img.title = 'Cluckshroom';
-                img.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;vertical-align:middle;margin-left:3px;`;
+                img.style.cssText = `width:${size}px;height:${size}px;image-rendering:pixelated;vertical-align:middle;${padStyle('cluck', size)}`;
+                img.dataset.padr = BADGE_PAD.cluck[1] * size;
+                img.dataset.padl = 0.225 * size;
                 el.appendChild(img);
             }
             
@@ -14630,7 +14678,9 @@ window.applyDecorations = function applyDecorations() {
                 const img = new Image();
                 img.src = BRAINROT_URL; img.className = 'ce-badge';
                 img.alt = '🧠'; img.title = 'Brainrot 67';
-                img.style.cssText = `width:${size*2}px;height:${size}px;image-rendering:pixelated;vertical-align:middle;margin-left:3px;`;
+                img.style.cssText = `width:${size*2}px;height:${size}px;image-rendering:pixelated;vertical-align:middle;${padStyle('b67', size*2)}`;
+                img.dataset.padr = BADGE_PAD.b67[1] * size * 2;
+                img.dataset.padl = 0.269 * size * 2;
                 el.appendChild(img);
             }
 
@@ -14638,7 +14688,9 @@ window.applyDecorations = function applyDecorations() {
                 const img = new Image();
                 img.src = GIFT_URL; img.className = 'ce-badge';
                 img.alt = '🎁'; img.title = 'New Year Bear';
-                img.style.cssText = `width:${size}px;height:${size}px;vertical-align:middle;margin-left:3px;`;
+                img.style.cssText = `width:${size}px;height:${size}px;vertical-align:middle;${padStyle('gift', size)}`;
+                img.dataset.padr = BADGE_PAD.gift[1] * size;
+                img.dataset.padl = 0.008 * size;
                 el.appendChild(img);
             }
         }
@@ -14651,7 +14703,9 @@ window.applyDecorations = function applyDecorations() {
 
         // Значок на собственном нике в личном кабинете ("Ты вошёл как ...")
         const loggedInNameEl = document.getElementById('bp-logged-in-name');
-        if (loggedInNameEl) addBadges(loggedInNameEl, 16);
+        if (loggedInNameEl) addBadges(loggedInNameEl, 16, true);
+
+        if (window.fitAuthorBadges) window.fitAuthorBadges();
 
         // Значок в профиле
         const badgesEl = document.getElementById('bp-profile-badges');
