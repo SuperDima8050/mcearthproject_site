@@ -14482,27 +14482,29 @@ async function getSb() {
     async function loadCatchers() {
         const sb = await getSb(); if (!sb) return;
         try {
+            // Без фильтра по season: значки за прошлые годы остаются
             let { data, error } = await sb.from('easter_egg')
-                .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator, badge_gift')
-                .eq('season', SEASON);
+                .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator, badge_gift');
             if (error) {
                 ({ data, error } = await sb.from('easter_egg')
-                    .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator')
-                    .eq('season', SEASON));
+                    .select('nick, cluckshroom_badge, badge_67, badge_admin, badge_moderator'));
             }
             if (error || !data) return;
+            const map = new Map();
             data.forEach(row => {
-                if (row.nick) {
-                    const nickLower = row.nick.toLowerCase();
-                    _catchers.set(nickLower, {
-                        cluckshroom: !!row.cluckshroom_badge,
-                        badge_67: !!row.badge_67,
-                        admin: !!row.badge_admin,
-                        moderator: !!row.badge_moderator,
-                        gift: !!row.badge_gift
-                    });
-                }
+                if (!row.nick) return;
+                const key = row.nick.toLowerCase();
+                const old = map.get(key) || {};
+                // Объединяем строки одного игрока за разные годы
+                map.set(key, {
+                    cluckshroom: old.cluckshroom || !!row.cluckshroom_badge,
+                    badge_67: old.badge_67 || !!row.badge_67,
+                    admin: old.admin || !!row.badge_admin,
+                    moderator: old.moderator || !!row.badge_moderator,
+                    gift: old.gift || !!row.badge_gift
+                });
             });
+            _catchers = map;
             
             // Проверяем свои значки
             const myNick = window.currentAccount?.nick?.toLowerCase();
@@ -14568,21 +14570,10 @@ async function getSb() {
         try { sb.channel('_ce_ch').unsubscribe(); } catch(e) {}
         sb.channel('_ce_ch')
             .on('postgres_changes', {
-                event: '*', schema: 'public', table: 'easter_egg',
-                filter: `season=eq.${SEASON}`
-            }, payload => {
-                const nick = payload.new?.nick;
-                if (nick) {
-                    const nickLower = nick.toLowerCase();
-                    _catchers.set(nickLower, {
-                        cluckshroom: !!payload.new.cluckshroom_badge,
-                        badge_67: !!payload.new.badge_67,
-                        admin: !!payload.new.badge_admin,
-                        moderator: !!payload.new.badge_moderator,
-                        gift: !!payload.new.badge_gift
-                    });
-                    applyDecorations(); 
-                }
+                event: '*', schema: 'public', table: 'easter_egg'
+            }, async () => {
+                await loadCatchers();
+                applyDecorations();
             })
             .subscribe();
     }
